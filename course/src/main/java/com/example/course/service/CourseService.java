@@ -2,6 +2,7 @@ package com.example.course.service;
 
 import com.example.course.dto.CourseRequestDTO;
 import com.example.course.dto.CourseResponseDTO;
+import com.example.course.exception.BadRequestException;
 import com.example.course.exception.ResourceNotFoundException;
 import com.example.course.model.Course;
 import com.example.course.model.User;
@@ -9,8 +10,8 @@ import com.example.course.repository.CourseRepository;
 import com.example.course.client.UserFeignClient;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class CourseService {
@@ -22,7 +23,7 @@ public class CourseService {
         this.repo = repo;
         this.client = client;
     }
-        public CourseResponseDTO toCoudResDTO(Course c){
+    public CourseResponseDTO toCoudResDTO(Course c){
         return new CourseResponseDTO(
                 c.getId(),
                 c.getTitre(),
@@ -33,7 +34,7 @@ public class CourseService {
     }
 
     //create course
-    public CourseResponseDTO create(CourseRequestDTO cource){
+    public CourseResponseDTO createCourse(CourseRequestDTO cource){
         final User enseignant = client.getUserById(cource.getEnseignantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Enseignant doesn't exist"));
 
@@ -56,8 +57,8 @@ public class CourseService {
                 .toList();
     }
     //get all courses by ens id
-    public List<CourseResponseDTO> getAllCouByEnsId(Long id){
-        final User ens = client.getUserById(id)
+    public List<CourseResponseDTO> getAllCouByEnsId(Long enseignantId){
+        final User ens = client.getUserById(enseignantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Enseignant doesn't exist"));
 
         return repo.findByEnseignantId(ens.getId())
@@ -66,6 +67,55 @@ public class CourseService {
                 .toList();
     }
     //update course
+    public CourseResponseDTO updateCourse(CourseRequestDTO courseRequest, Long id, Long enseignantId) {
+        Course existingCourse = repo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found with ID: " + id));
+
+        User ens = client.getUserById(enseignantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Enseignant not found with ID: " + enseignantId));
+
+        if (!Objects.equals(existingCourse.getEnseignantId(), ens.getId())) {
+            throw new BadRequestException("You are not authorized to update this course.");
+        }
+
+        existingCourse.setEnseignantId(courseRequest.getEnseignantId());
+        existingCourse.setCapacityMax(courseRequest.getCapacityMax());
+        existingCourse.setDescription(courseRequest.getDescription());
+        existingCourse.setTitre(courseRequest.getTitre());
+
+        Course updatedCourse = repo.save(existingCourse);
+        return toCoudResDTO(updatedCourse);
+    }
     //get course by id
+    public CourseResponseDTO getCrsById(Long id){
+        Course crs = repo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found with ID: " + id));
+        return toCoudResDTO(crs);
+    }
     //delete course
+    public String deleteCourse(Long id, Long enseignantId) {
+        Course course = repo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found with ID: " + id));
+
+        User ens = client.getUserById(enseignantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Enseignant not found with ID: " + enseignantId));
+
+        if (!Objects.equals(course.getEnseignantId(), ens.getId())) {
+            throw new BadRequestException("You are not authorized to delete this course.");
+        }
+
+        repo.deleteById(id);
+        return "Course " + id + " Deleted Successfully";
+    }
 }
+
+
+
+
+
+/*
+why do we use a callback function in throwing errs ?
+If this were allowed, Java would have to create the exception object before it even calls the orElseThrow() method.
+Creating an Exception in Java (specifically capturing the Stack Trace) is a very expensive and heavy operation for the CPU.
+If you use the callback () -> ..., the Exception is only created if the Optional is actually empty. If the user is found, that lambda function is never executed, and you save CPU and memory.
+ */
