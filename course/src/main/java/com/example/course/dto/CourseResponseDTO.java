@@ -18,6 +18,9 @@ public class CourseResponseDTO {
     }
 
     //getters
+    public long getId() {
+        return id;
+    }
     public String getTitre() {
         return titre;
     }

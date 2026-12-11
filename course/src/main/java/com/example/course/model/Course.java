@@ -9,15 +9,15 @@ import jakarta.persistence.Id;
 public class Course {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
     private String titre;
     private String description;
     private int capacityMax;
-    private long enseignantId;
+    private Long enseignantId;
 
     public Course() {}
 
-    public Course(long id, String titre, String description, int capacityMax, long enseignantId){
+    public Course(Long id, String titre, String description, int capacityMax, Long enseignantId){
         this.id = id;
         this.titre = titre;
         this.description = description;
@@ -26,7 +26,7 @@ public class Course {
     }
 
     //getters
-    public long getId(){
+    public Long getId(){
         return id;
     }
     public String getTitre() {
@@ -38,12 +38,12 @@ public class Course {
     public int getCapacityMax() {
         return capacityMax;
     }
-    public long getEnseignantId() {
+    public Long getEnseignantId() {
         return enseignantId;
     }
 
     //setters
-    public void setId(long id){
+    public void setId(Long id){
         this.id = id;
     }
     public void setCapacityMax(int capacityMax) {
@@ -55,7 +55,7 @@ public class Course {
     public void setTitre(String titre) {
         this.titre = titre;
     }
-    public void setEnseignantId(long enseignantId) {
+    public void setEnseignantId(Long enseignantId) {
         this.enseignantId = enseignantId;
     }
 }

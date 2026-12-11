@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull;
 public class User {
 
     @NotNull(message = "L'id est obligatoire")
-    private long id;
+    private Long id;
     @NotBlank(message = "Le prénom est obligatoire")
     private String firstName;
     @NotBlank(message = "Le nom est obligatoire")
@@ -17,11 +17,9 @@ public class User {
     @NotBlank(message = "Le rôle est obligatoire")
     private String role;
 
-    public User() {
-    }
+    public User() {}
 
-    // 2) All-args constructor — handy for tests / manual creation
-    public User(long id, String firstName, String lastName, String email, String role) {
+    public User(Long id, String firstName, String lastName, String email, String role) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
