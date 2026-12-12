@@ -15,12 +15,12 @@ public class User {
     private String lastName;
     @Column(unique = true, nullable = false)
     private String email;
-    @NotBlank(message = "Le rôle est obligatoire")
-    private String role;
+    @NotNull(message = "Le role est obligatoire")
+    private Role role;
 
     public User() {}
 
-    public User(Long id, String firstName, String lastName, String email, String role) {
+    public User(Long id, String firstName, String lastName, String email, Role role) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -33,13 +33,13 @@ public class User {
     public String getFirstName()       { return firstName; }
     public String getLastName()        { return lastName; }
     public String getEmail()           { return email; }
-    public String getRole()            { return role; }
+    public Role getRole()            { return role; }
 
     // Setters
     public void setId(Long id)                     { this.id = id; }
     public void setFirstName(String firstName)     { this.firstName = firstName; }
     public void setLastName(String lastName)       { this.lastName = lastName; }
     public void setEmail(String email)             { this.email = email; }
-    public void setRole(String role)               { this.role = role; }
+    public void setRole(Role role)               { this.role = role; }
 
 }

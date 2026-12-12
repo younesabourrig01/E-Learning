@@ -1,15 +1,17 @@
 package com.example.user.dto;
 
+import com.example.user.model.Role;
+
 public class UserResponseDTO {
     private Long id;
     private String firstName;
     private String lastName;
     private String email;
-    private String role;
+    private Role role;
 
     public UserResponseDTO(){}
 
-    public UserResponseDTO(Long id, String firstName, String lastName, String email, String role) {
+    public UserResponseDTO(Long id, String firstName, String lastName, String email, Role role) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -22,5 +24,5 @@ public class UserResponseDTO {
     public String getFirstName()       { return firstName; }
     public String getLastName()        { return lastName; }
     public String getEmail()           { return email; }
-    public String getRole()            { return role; }
+    public Role getRole()              { return role; }
 }

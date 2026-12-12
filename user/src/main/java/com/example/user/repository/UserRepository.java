@@ -1,6 +1,11 @@
 package com.example.user.repository;
 
-import org.apache.catalina.User;
+import com.example.user.model.Role;
+import com.example.user.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface UserRepository extends JpaRepository<User, Long> { }
+import java.util.List;
+
+public interface UserRepository extends JpaRepository<User, Long> {
+    List<User> findByRole(Role role);
+}

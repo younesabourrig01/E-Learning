@@ -2,7 +2,9 @@ package com.example.user.exception;
 
 import feign.FeignException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -40,6 +42,40 @@ public class GlobalExceptionHandler {
                 400,
                 "Bad request",
                 ex.getMessage(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    @ExceptionHandler(InvalidRoleException.class)
+    public ResponseEntity<ErrorResponse> handleInvalideRole(InvalidRoleException ex){
+        ErrorResponse body = new ErrorResponse(
+                400,
+                "Bad request",
+                ex.getMessage(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+
+    /**
+     we already have "handleInvalideRole",
+     but we need this cause if fe sents a values
+     that isn't inside our enum jackson will
+     trow a bad JSON error befor even we get to
+     check and call handleInvalideRole
+
+     why we need both ?
+            HttpMessageNotReadableException = "The JSON you sent in the body is invalid."
+            InvalidRoleException = "The role you typed in the URL is invalid."
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleBadJson(HttpMessageNotReadableException ex) {
+        ErrorResponse body = new ErrorResponse(
+                400,
+                "Bad request",
+                "Invalid data format. Please check your request. (Make sure role is ADMIN, STUDENT, or ENSEIGNANT)",
                 LocalDateTime.now()
         );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
