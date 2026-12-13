@@ -3,6 +3,10 @@ package com.example.enrollment.repository;
 import com.example.enrollment.model.Enrollment;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
+import java.util.List;
 
+public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
+    boolean existsByStudentIdAndCourseId(Long studentId, Long courseId);
+    List<Enrollment> findByStudentId(Long studentId);
+    List<Enrollment> findByCourseId(Long courseId);
 }
