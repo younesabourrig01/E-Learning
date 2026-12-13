@@ -17,14 +17,14 @@ public class Course {
     private String description;
     @NotNull(message = "La capacité maximale est obligatoire")
     @Min(value = 1, message = "La capacité doit être au moins de 1 étudiant")
-    private int capacityMax;
+    private Integer capacityMax;
     @NotNull(message = "L'ID de l'enseignant est obligatoire")
     @Positive(message = "L'ID de l'enseignant doit être un nombre positif")
     private Long enseignantId;
 
     public Course() {}
 
-    public Course(Long id, String titre, String description, int capacityMax, Long enseignantId){
+    public Course(Long id, String titre, String description, Integer capacityMax, Long enseignantId){
         this.id = id;
         this.titre = titre;
         this.description = description;
@@ -42,7 +42,7 @@ public class Course {
     public String getDescription() {
         return description;
     }
-    public int getCapacityMax() {
+    public Integer getCapacityMax() {
         return capacityMax;
     }
     public Long getEnseignantId() {

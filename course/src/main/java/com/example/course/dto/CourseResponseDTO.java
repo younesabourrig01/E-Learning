@@ -1,15 +1,15 @@
 package com.example.course.dto;
 
 public class CourseResponseDTO {
-    private long id;
+    private Long id;
     private String titre;
-    private int capacityMax;
-    private long enseignantId;
+    private Integer capacityMax;
+    private Long enseignantId;
     private String description;
 
     public CourseResponseDTO(){}
 
-    public CourseResponseDTO(long id, String titre, int capacityMax, long enseignantId, String description){
+    public CourseResponseDTO(Long id, String titre, Integer capacityMax, Long enseignantId, String description){
         this.id = id;
         this.titre = titre;
         this.capacityMax = capacityMax;
@@ -18,7 +18,7 @@ public class CourseResponseDTO {
     }
 
     //getters
-    public long getId() {
+    public Long getId() {
         return id;
     }
     public String getTitre() {
@@ -27,10 +27,10 @@ public class CourseResponseDTO {
     public String getDescription() {
         return description;
     }
-    public int getCapacityMax() {
+    public Integer getCapacityMax() {
         return capacityMax;
     }
-    public long getEnseignantId() {
+    public Long getEnseignantId() {
         return enseignantId;
     }
 

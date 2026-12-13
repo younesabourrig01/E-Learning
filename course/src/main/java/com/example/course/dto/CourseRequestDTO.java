@@ -7,9 +7,9 @@ public class CourseRequestDTO {
     @NotBlank(message = "Le nom est obligatoire")
     private String titre;
     @Positive
-    private int capacityMax;
+    private Integer capacityMax;
     @NotNull(message = "L'identifiant de l'enseignant est obligatoire")
-    private long enseignantId;
+    private Long enseignantId;
     private String description;
 
     public CourseRequestDTO(){}
@@ -21,10 +21,10 @@ public class CourseRequestDTO {
     public String getDescription() {
         return description;
     }
-    public int getCapacityMax() {
+    public Integer getCapacityMax() {
         return capacityMax;
     }
-    public long getEnseignantId() {
+    public Long getEnseignantId() {
         return enseignantId;
     }
 
