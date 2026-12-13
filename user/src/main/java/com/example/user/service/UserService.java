@@ -1,7 +1,9 @@
 package com.example.user.service;
 
+import com.example.user.dto.UserRequestDTO;
 import com.example.user.dto.UserResponseDTO;
 import com.example.user.exception.ResourceNotFoundException;
+import com.example.user.exception.DuplicateResourceException;
 import com.example.user.model.Role;
 import com.example.user.model.User;
 import com.example.user.repository.UserRepository;
@@ -12,29 +14,40 @@ import java.util.List;
 @Service
 public class UserService {
 
-    final UserRepository repo;
-    public UserService(UserRepository repo){
+    private final UserRepository repo;
+
+    public UserService(UserRepository repo) {
         this.repo = repo;
     }
 
-    public UserResponseDTO toUserResDto(User user){
+    public UserResponseDTO toUserResDto(User user) {
         return new UserResponseDTO(
-            user.getId(),
-            user.getFirstName(),
-            user.getLastName(),
-            user.getEmail(),
-            user.getRole()
+                user.getId(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getEmail(),
+                user.getRole()
         );
     }
 
-    //get all users
-    public List<UserResponseDTO> getAllUsers(){
+    private User toEntity(UserRequestDTO dto) {
+        User user = new User();
+        user.setFirstName(dto.getFirstName());
+        user.setLastName(dto.getLastName());
+        user.setEmail(dto.getEmail());
+        user.setRole(dto.getRole());
+        return user;
+    }
+
+    //Get All Users
+    public List<UserResponseDTO> getAllUsers() {
         return repo.findAll()
                 .stream()
                 .map(this::toUserResDto)
                 .toList();
     }
-    //get All by Role
+
+    //Get All by Role
     public List<UserResponseDTO> getUsersByRole(String roleStr) {
         Role role = Role.fromString(roleStr);
         return repo.findByRole(role)
@@ -43,40 +56,51 @@ public class UserService {
                 .toList();
     }
 
-    //get User By ID
+    //Get User By ID
     public UserResponseDTO getUserById(Long id) {
         User user = repo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + id));
         return toUserResDto(user);
     }
 
-    //create User
-    public UserResponseDTO createUser(User user) {
-        User savedUser = repo.save(user);
+    //Create User
+    public UserResponseDTO createUser(UserRequestDTO requestDTO) {
+        if (repo.existsByEmail(requestDTO.getEmail())) {
+            throw new DuplicateResourceException("Un utilisateur avec cet email existe déjà : " + requestDTO.getEmail());
+        }
+
+        User userToSave = toEntity(requestDTO);
+        User savedUser = repo.save(userToSave);
+
         return toUserResDto(savedUser);
     }
 
-    //update User
-    public UserResponseDTO updateUser(Long id, User updatedUser) {
+    //Update User
+    public UserResponseDTO updateUser(Long id, UserRequestDTO requestDTO) {
         User existingUser = repo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + id));
 
-        existingUser.setFirstName(updatedUser.getFirstName());
-        existingUser.setLastName(updatedUser.getLastName());
-        existingUser.setEmail(updatedUser.getEmail());
-        existingUser.setRole(updatedUser.getRole());
+
+        if (!existingUser.getEmail().equals(requestDTO.getEmail()) && repo.existsByEmail(requestDTO.getEmail())) {
+            throw new DuplicateResourceException("Un autre utilisateur utilise déjà cet email : " + requestDTO.getEmail());
+        }
+
+        existingUser.setFirstName(requestDTO.getFirstName());
+        existingUser.setLastName(requestDTO.getLastName());
+        existingUser.setEmail(requestDTO.getEmail());
+        existingUser.setRole(requestDTO.getRole());
 
         User savedUser = repo.save(existingUser);
         return toUserResDto(savedUser);
     }
 
-    //delete User
+    // --- 6. Delete User ---
     public String deleteUser(Long id) {
         if (!repo.existsById(id)) {
             throw new ResourceNotFoundException("User not found with ID: " + id);
         }
         repo.deleteById(id);
 
-        return "Course " + id + " Deleted Successfully";
+        return "User " + id + " Deleted Successfully"; // Fixed "Course" typo
     }
 }

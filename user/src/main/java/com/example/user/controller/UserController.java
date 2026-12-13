@@ -1,5 +1,6 @@
 package com.example.user.controller;
 
+import com.example.user.dto.UserRequestDTO;
 import com.example.user.dto.UserResponseDTO;
 import com.example.user.model.User;
 import com.example.user.service.UserService;
@@ -51,15 +52,15 @@ public class UserController {
 
     //create user
     @PostMapping
-    public ResponseEntity<UserResponseDTO> createUser(@Valid @RequestBody User user) {
-        UserResponseDTO createdUser = service.createUser(user);
+    public ResponseEntity<UserResponseDTO> createUser(@Valid @RequestBody UserRequestDTO requestDTO) {
+        UserResponseDTO createdUser = service.createUser(requestDTO);
         return new ResponseEntity<>(createdUser, HttpStatus.CREATED);
     }
 
     //update user
     @PutMapping("/{id}")
-    public ResponseEntity<UserResponseDTO> updateUser(@PathVariable Long id, @Valid @RequestBody User user) {
-        UserResponseDTO updatedUser = service.updateUser(id, user);
+    public ResponseEntity<UserResponseDTO> updateUser(@PathVariable Long id, @Valid @RequestBody UserRequestDTO requestDTO) {
+        UserResponseDTO updatedUser = service.updateUser(id, requestDTO);
         return ResponseEntity.ok(updatedUser);
     }
 
