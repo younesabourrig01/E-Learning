@@ -3,6 +3,7 @@ package com.example.user.dto;
 
 import com.example.user.model.Role;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 public class UserRequestDTO {
     @NotBlank(message = "Le prenom est obligatoire")
@@ -11,8 +12,10 @@ public class UserRequestDTO {
     private String lastName;
     @NotBlank(message = "L'email est obligatoire")
     private String email;
-    @NotBlank(message = "Le rôle est obligatoire")
+    @NotNull(message = "Le rôle est obligatoire")
     private Role role;
+
+    /* @NotBlank only works with CharSequence types (String, for example). */
 
     public UserRequestDTO(){}
 
@@ -26,6 +29,4 @@ public class UserRequestDTO {
     public void setLastName(String lastName)       { this.lastName = lastName; }
     public void setEmail(String email)             { this.email = email; }
     public void setRole(Role role)               { this.role = role; }
-
-
 }

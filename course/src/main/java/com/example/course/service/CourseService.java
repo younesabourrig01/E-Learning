@@ -38,6 +38,10 @@ public class CourseService {
         final User enseignant = client.getUserById(cource.getEnseignantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Enseignant doesn't exist"));
 
+        if (!"ENSEIGNANT".equals(enseignant.getRole())) {
+            throw new BadRequestException("Role not allowed to create course");
+        }
+
         Course c = new Course();
 
         c.setEnseignantId(cource.getEnseignantId());
@@ -78,7 +82,10 @@ public class CourseService {
             throw new BadRequestException("You are not authorized to update this course.");
         }
 
-        existingCourse.setEnseignantId(courseRequest.getEnseignantId());
+        if (!"ENSEIGNANT".equals(ens.getRole())) {
+            throw new BadRequestException("Only teachers can update courses.");
+        }
+
         existingCourse.setCapacityMax(courseRequest.getCapacityMax());
         existingCourse.setDescription(courseRequest.getDescription());
         existingCourse.setTitre(courseRequest.getTitre());

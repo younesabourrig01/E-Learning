@@ -15,7 +15,8 @@ public class User {
     private String lastName;
     @Column(unique = true, nullable = false)
     private String email;
-    @NotNull(message = "Le role est obligatoire")
+    @NotNull(message = "Le rôle est obligatoire")
+    @Enumerated(EnumType.STRING)
     private Role role;
 
     public User() {}

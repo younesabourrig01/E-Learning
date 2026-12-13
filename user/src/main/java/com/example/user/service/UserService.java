@@ -94,7 +94,7 @@ public class UserService {
         return toUserResDto(savedUser);
     }
 
-    // --- 6. Delete User ---
+    //Delete User
     public String deleteUser(Long id) {
         if (!repo.existsById(id)) {
             throw new ResourceNotFoundException("User not found with ID: " + id);
