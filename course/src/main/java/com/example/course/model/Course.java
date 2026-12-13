@@ -4,15 +4,22 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.*;
 
 @Entity
 public class Course {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @NotBlank(message = "Le titre est obligatoire")
     private String titre;
+    @NotBlank(message = "La description est obligatoire")
     private String description;
+    @NotNull(message = "La capacité maximale est obligatoire")
+    @Min(value = 1, message = "La capacité doit être au moins de 1 étudiant")
     private int capacityMax;
+    @NotNull(message = "L'ID de l'enseignant est obligatoire")
+    @Positive(message = "L'ID de l'enseignant doit être un nombre positif")
     private Long enseignantId;
 
     public Course() {}
