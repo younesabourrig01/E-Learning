@@ -1,3 +1,4 @@
+
 package com.example.enrollment.service;
 
 import com.example.enrollment.client.CourseFeignClient;
@@ -22,25 +23,48 @@ public class EnrollmentService {
     private final UserFeignClient usClient;
     private final CourseFeignClient crsClient;
 
-    public EnrollmentService(
-            EnrollmentRepository repo,
-            UserFeignClient usClient,
-            CourseFeignClient crsClient)
+    public EnrollmentService
+            (
+                EnrollmentRepository repo,
+                UserFeignClient usClient,
+                CourseFeignClient crsClient
+            )
     {
         this.repo = repo;
         this.usClient = usClient;
         this.crsClient = crsClient;
     }
 
-    private EnrollmentResponseDTO toResponseDTO(Enrollment enr) {
+    // Convert Entity to Response DTO with additional information
+    private EnrollmentResponseDTO toResponseDTO(
+            Enrollment enr,
+            User student,
+            Course course) {
+
         return new EnrollmentResponseDTO(
-                enr.getId(),
-                enr.getStudentId(),
-                enr.getCourseId(),
-                enr.getDateInscription()
+                enr,
+                student.getFirstName(),
+                course.getTitre()
         );
     }
 
+    // Retrieve additional information from other microservices
+    private EnrollmentResponseDTO toResponseDTO(Enrollment enr) {
+
+        User student = usClient.getUserById(enr.getStudentId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Student doesn't exist with ID: " + enr.getStudentId()
+                ));
+
+        Course course = crsClient.getCourseById(enr.getCourseId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Cours introuvable avec l'ID: " + enr.getCourseId()
+                ));
+
+        return toResponseDTO(enr, student, course);
+    }
+
+    // Convert Request DTO to Entity
     private Enrollment toEntity(EnrollmentRequestDTO dto) {
         Enrollment enrollment = new Enrollment();
         enrollment.setStudentId(dto.getStudentId());
@@ -50,10 +74,13 @@ public class EnrollmentService {
     }
 
     // Create enrollment
-    public EnrollmentResponseDTO createEnrollment(EnrollmentRequestDTO requestDTO) {
+    public EnrollmentResponseDTO createEnrollment(
+            EnrollmentRequestDTO requestDTO) {
 
         User student = usClient.getUserById(requestDTO.getStudentId())
-                .orElseThrow(() -> new ResourceNotFoundException("Student doesn't exist"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Student doesn't exist"
+                ));
 
         if (!"STUDENT".equals(student.getRole())) {
             throw new BadRequestException(
@@ -62,7 +89,10 @@ public class EnrollmentService {
         }
 
         Course course = crsClient.getCourseById(requestDTO.getCourseId())
-                .orElseThrow(()-> new ResourceNotFoundException("Cours introuvable avec l'ID: " + requestDTO.getCourseId()));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Cours introuvable avec l'ID: "
+                                + requestDTO.getCourseId()
+                ));
 
         boolean alreadyExists = repo.existsByStudentIdAndCourseId(
                 requestDTO.getStudentId(),
@@ -77,7 +107,9 @@ public class EnrollmentService {
 
         Enrollment enrollment = toEntity(requestDTO);
         Enrollment saved = repo.save(enrollment);
-        return toResponseDTO(saved);
+
+        // Already have student and course, no need to call Feign again
+        return toResponseDTO(saved, student, course);
     }
 
     // Get all enrollments
@@ -101,6 +133,7 @@ public class EnrollmentService {
     // Get enrollments by student ID
     public List<EnrollmentResponseDTO> getEnrollmentsByStudentId(
             Long studentId) {
+
         return repo.findByStudentId(studentId)
                 .stream()
                 .map(this::toResponseDTO)
@@ -108,7 +141,9 @@ public class EnrollmentService {
     }
 
     // Get enrollments by course ID
-    public List<EnrollmentResponseDTO> getEnrollmentsByCourseId(Long courseId) {
+    public List<EnrollmentResponseDTO> getEnrollmentsByCourseId(
+            Long courseId) {
+
         return repo.findByCourseId(courseId)
                 .stream()
                 .map(this::toResponseDTO)

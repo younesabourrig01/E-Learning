@@ -1,5 +1,7 @@
 package com.example.enrollment.dto;
 
+import com.example.enrollment.model.Enrollment;
+
 import java.time.LocalDateTime;
 
 public class EnrollmentResponseDTO {
@@ -7,15 +9,25 @@ public class EnrollmentResponseDTO {
     private Long studentId;
     private Long courseId;
     private LocalDateTime dateInscription;
+    private String studentName;
+    private String courseName;
 
     public EnrollmentResponseDTO() {
     }
 
-    public EnrollmentResponseDTO(Long id, Long studentId, Long courseId, LocalDateTime dateInscription) {
-        this.id = id;
-        this.studentId = studentId;
-        this.courseId = courseId;
-        this.dateInscription = dateInscription;
+    public EnrollmentResponseDTO
+            (
+                Enrollment enr,
+                String studentName,
+                String courseName
+            )
+    {
+        this.id = enr.getId();
+        this.studentId = enr.getStudentId();
+        this.courseId = enr.getCourseId();
+        this.dateInscription = enr.getDateInscription();
+        this.studentName = studentName;
+        this.courseName = courseName;
     }
 
     // Getters
@@ -31,6 +43,12 @@ public class EnrollmentResponseDTO {
     public LocalDateTime getDateInscription() {
         return dateInscription;
     }
+    public String getStudentName() {
+        return studentName;
+    }
+    public String getCourseName() {
+        return courseName;
+    }
 
     // Setters
     public void setId(Long id) {
@@ -44,5 +62,11 @@ public class EnrollmentResponseDTO {
     }
     public void setDateInscription(LocalDateTime dateInscription) {
         this.dateInscription = dateInscription;
+    }
+    public void setStudentName(String studentName) {
+        this.studentName = studentName;
+    }
+    public void setCourseName(String courseName) {
+        this.courseName = courseName;
     }
 }
