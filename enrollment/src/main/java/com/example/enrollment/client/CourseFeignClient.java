@@ -12,7 +12,7 @@ import java.util.Optional;
         url = "${course.url}"
 )
 public interface CourseFeignClient {
-    @GetMapping("/course/{id}")
+    @GetMapping("/courses/{id}")
     Optional<Course> getCourseById(@PathVariable Long id);
 }
 

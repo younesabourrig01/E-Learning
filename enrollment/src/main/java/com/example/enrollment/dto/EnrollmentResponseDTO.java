@@ -7,8 +7,6 @@ public class EnrollmentResponseDTO {
     private Long studentId;
     private Long courseId;
     private LocalDateTime dateInscription;
-    private String studentName;
-    private String courseTitle;
 
     public EnrollmentResponseDTO() {
     }
@@ -33,10 +31,6 @@ public class EnrollmentResponseDTO {
     public LocalDateTime getDateInscription() {
         return dateInscription;
     }
-    public String getStudentName(){return this.studentName; }
-    public String getCourseTitle() {
-        return courseTitle;
-    }
 
     // Setters
     public void setId(Long id) {
@@ -51,6 +45,4 @@ public class EnrollmentResponseDTO {
     public void setDateInscription(LocalDateTime dateInscription) {
         this.dateInscription = dateInscription;
     }
-    public void setStudentName(String studentName){this.studentName = studentName; }
-    public void setCourseTitle(String courseTitle){this.courseTitle = courseTitle; }
 }

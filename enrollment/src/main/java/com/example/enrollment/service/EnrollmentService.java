@@ -25,18 +25,19 @@ public class EnrollmentService {
     public EnrollmentService(
             EnrollmentRepository repo,
             UserFeignClient usClient,
-            CourseFeignClient crsClient) {
+            CourseFeignClient crsClient)
+    {
         this.repo = repo;
         this.usClient = usClient;
         this.crsClient = crsClient;
     }
 
-    private EnrollmentResponseDTO toResponseDTO(Enrollment enrollment) {
+    private EnrollmentResponseDTO toResponseDTO(Enrollment enr) {
         return new EnrollmentResponseDTO(
-                enrollment.getId(),
-                enrollment.getStudentId(),
-                enrollment.getCourseId(),
-                enrollment.getDateInscription()
+                enr.getId(),
+                enr.getStudentId(),
+                enr.getCourseId(),
+                enr.getDateInscription()
         );
     }
 
@@ -44,6 +45,7 @@ public class EnrollmentService {
         Enrollment enrollment = new Enrollment();
         enrollment.setStudentId(dto.getStudentId());
         enrollment.setCourseId(dto.getCourseId());
+
         return enrollment;
     }
 
