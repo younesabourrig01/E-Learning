@@ -5,17 +5,12 @@ import java.time.LocalDateTime;
 
 @Entity
 public class Announcement {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(nullable = false, length = 150)
     private String title;
-    @Column(nullable = false, length = 1000)
     private String message;
-    @Column(nullable = false)
     private Long adminId;
-    @Column(nullable = false)
     private LocalDateTime createdAt;
     public Announcement() {}
 

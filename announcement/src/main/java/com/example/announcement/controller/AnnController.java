@@ -32,8 +32,8 @@ public class AnnController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        annService.deleteAnnouncement(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<String> delete(@PathVariable Long id) {
+        String message = annService.deleteAnnouncement(id);
+        return ResponseEntity.ok(message);
     }
 }

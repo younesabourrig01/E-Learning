@@ -80,7 +80,7 @@ public class AnnService {
                 .toList();
     }
 
-    public void deleteAnnouncement(Long id) {
+    public String deleteAnnouncement(Long id) {
         // 1. Check existence or throw 404
         Announcement existing = annRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Annonce introuvable avec l'id : " + id));
@@ -90,5 +90,7 @@ public class AnnService {
 
         // 3. Publish async delete event to RabbitMQ
         annProducer.sendAnnouncementDeleted(id);
+
+        return "Announcement '" +id+ "' deleted";
     }
 }
