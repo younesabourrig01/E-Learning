@@ -32,18 +32,15 @@ public class AnnService {
     }
 
     public AnnResponseDTO createAnnouncement(AnnRequestDTO request) {
-        // 1. Fetch user via OpenFeign (Optional) -> 404 if not found
         User user = userFeignClient.getUserById(request.getAdminId())
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Utilisateur introuvable avec l'id : " + request.getAdminId()
                 ));
 
-        // 2. Check ADMIN role -> 400 if not ADMIN
         if (!"ADMIN".equalsIgnoreCase(user.getRole())) {
             throw new BadRequestException("Seul un utilisateur avec le rôle ADMIN peut publier une annonce");
         }
 
-        // 3. Map DTO to Entity and save in DB
         Announcement announcement = new Announcement();
         announcement.setTitle(request.getTitle());
         announcement.setMessage(request.getMessage());
@@ -52,7 +49,6 @@ public class AnnService {
 
         Announcement saved = annRepository.save(announcement);
 
-        // 4. Map Entity to Response DTO
         AnnResponseDTO response = new AnnResponseDTO(
                 saved.getId(),
                 saved.getTitle(),
@@ -81,14 +77,11 @@ public class AnnService {
     }
 
     public String deleteAnnouncement(Long id) {
-        // 1. Check existence or throw 404
         Announcement existing = annRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Annonce introuvable avec l'id : " + id));
 
-        // 2. Delete from DB
         annRepository.delete(existing);
 
-        // 3. Publish async delete event to RabbitMQ
         annProducer.sendAnnouncementDeleted(id);
 
         return "Announcement '" +id+ "' deleted";
