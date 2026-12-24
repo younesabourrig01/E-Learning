@@ -37,4 +37,4 @@ com.example.announcement
 └── AnnouncementApplication.java  # @SpringBootApplication + @EnableFeignClients
 ```
 ---
-This mini project created for education educational purposes.
+This mini project created for educational purposes.
